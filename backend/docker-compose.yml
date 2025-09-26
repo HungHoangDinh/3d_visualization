@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  api_server:
+    build: .
+    init: true
+    ports:
+      - "8111:8111"
+    env_file: .env
+    container_name: api_server
+    environment:
+      - DATABASE_URL=sqlite:///./db/3d_visualization.db
+      - MINIO_ENDPOINT=minio:9000
+    volumes:
+      - ./db:/app/db
+      - ./app:/app/app  # Map source code for auto-reload
+      - ./main.py:/app/main.py  # Map main.py
+      - ./pyproject.toml:/app/pyproject.toml  # Map dependencies
+    depends_on:
+      - minio
+  minio:
+    image: minio/minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+
+volumes:
+  minio_data: 
